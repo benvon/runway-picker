@@ -44,10 +44,13 @@ function resolvePackage(packages, from, name) {
 function resolvedDependencies(packages, path) {
   const entry = packages[path];
   const dependencies = { ...entry.dependencies, ...entry.optionalDependencies };
-  const peers = Object.keys(entry.peerDependencies ?? {}).filter(
-    // Optional type declarations, such as Vite's @types/node, do not run in production.
-    (name) => !(name.startsWith('@types/') && entry.peerDependenciesMeta?.[name]?.optional)
-  );
+  const peers = Object.keys(entry.peerDependencies ?? {}).filter((name) => {
+    // Follow required peers and optional runtime integrations. Wrangler's
+    // workers-utils exposes Vitest integration only for tests.
+    const isWorkersTestPeer = name === 'vitest' && ('/' + path).endsWith('/node_modules/@cloudflare/workers-utils');
+    const isDevelopmentPeer = name.startsWith('@types/') || isWorkersTestPeer;
+    return !(isDevelopmentPeer && entry.peerDependenciesMeta?.[name]?.optional);
+  });
   const resolved = new Map();
 
   for (const name of new Set([...Object.keys(dependencies), ...peers])) {

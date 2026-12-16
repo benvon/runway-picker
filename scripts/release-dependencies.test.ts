@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { productionDependenciesChanged } from './release-dependencies.mjs';
 
@@ -58,6 +59,16 @@ describe('production release dependencies', () => {
     after.packages['node_modules/jsdom'].version = '31.1.0';
     after.packages['node_modules/jsdom/node_modules/transport'].version = '1.1.0';
     expect(productionDependenciesChanged(before, after)).toBe(false);
+  });
+
+  it('ignores the test integration exposed by Wrangler in the repository lockfile', () => {
+    const lockfile = JSON.parse(readFileSync(new URL('../package-lock.json', import.meta.url), 'utf8'));
+
+    for (const name of ['vitest', 'jsdom', '@vitest/coverage-v8']) {
+      const updated = structuredClone(lockfile);
+      updated.packages['node_modules/' + name].version += '-test-update';
+      expect(productionDependenciesChanged(lockfile, updated), name).toBe(false);
+    }
   });
 
   it('compares the nested dependency selected by the production tool', () => {
