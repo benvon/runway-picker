@@ -1,5 +1,6 @@
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import { productionDependenciesChanged } from './release-dependencies.mjs';
 
 const MAJOR = 'major';
 const MINOR = 'minor';
@@ -115,9 +116,10 @@ export function selectReleaseBump(commitMessages) {
 /**
  * @param {string} currentTag
  * @param {string[]} commitMessages
+ * @param {boolean} dependenciesChanged
  */
-export function computeReleasePlan(currentTag, commitMessages) {
-  const bump = selectReleaseBump(commitMessages);
+export function computeReleasePlan(currentTag, commitMessages, dependenciesChanged = false) {
+  const bump = selectReleaseBump(commitMessages) ?? (dependenciesChanged ? PATCH : null);
   if (!bump) {
     return {
       shouldRelease: false,
@@ -151,7 +153,7 @@ export function buildCommitRange(fromTag, toRef) {
  * @param {string} range
  */
 export function getCommitMessages(range) {
-  const output = execSync(`git log --format=%B%x1e ${range}`, {
+  const output = execFileSync('git', ['log', '--format=%B%x1e', '--end-of-options', range, '--'], {
     encoding: 'utf8'
   });
 
@@ -159,6 +161,20 @@ export function getCommitMessages(range) {
     .split('\x1e')
     .map((entry) => entry.trim())
     .filter((entry) => entry.length > 0);
+}
+
+function readLockfile(ref) {
+  if (!ref) {
+    return null;
+  }
+  const file = 'package-lock.json';
+  const commit = execFileSync('git', ['rev-parse', '--verify', '--end-of-options', ref + '^{commit}'], {
+    encoding: 'utf8'
+  }).trim();
+  const entry = execFileSync('git', ['ls-tree', '--name-only', commit, '--', file], {
+    encoding: 'utf8'
+  });
+  return entry ? JSON.parse(execFileSync('git', ['show', commit + ':' + file], { encoding: 'utf8' })) : null;
 }
 
 /**
@@ -198,7 +214,8 @@ if (isDirectExecution) {
 
   const range = buildCommitRange(currentTag || null, toRef);
   const commitMessages = getCommitMessages(range);
-  const plan = computeReleasePlan(baselineTag, commitMessages);
+  const dependenciesChanged = productionDependenciesChanged(readLockfile(currentTag.trim()), readLockfile(toRef));
+  const plan = computeReleasePlan(baselineTag, commitMessages, dependenciesChanged);
 
   process.stdout.write(
     JSON.stringify(

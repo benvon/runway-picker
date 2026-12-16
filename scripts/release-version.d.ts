@@ -11,7 +11,8 @@ export function classifyCommitMessage(commitMessage: string): ReleaseBumpType | 
 export function selectReleaseBump(commitMessages: string[]): ReleaseBumpType | null;
 export function computeReleasePlan(
   currentTag: string,
-  commitMessages: string[]
+  commitMessages: string[],
+  dependenciesChanged?: boolean
 ): {
   shouldRelease: boolean;
   bumpType: ReleaseBumpType | null;

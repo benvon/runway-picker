@@ -28,10 +28,10 @@ This file is the canonical instruction source for coding agents in this reposito
 - Use Conventional Commits for PR titles and squash commits:
   - Format: `<type>(optional-scope)!: summary`
   - Accepted types: `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `chore`, `style`, `revert`.
-- Release bump policy is commit-signal based:
+- Release bumps follow Conventional Commits and locked production dependency changes:
   - `BREAKING CHANGE` footer or `!` => major
   - `feat` => minor
-  - `fix` or `perf` => patch
+  - `fix`, `perf`, or a locked production dependency change (including transitive runtime, build, or deploy dependencies) => patch
   - others => no release
 - Do not manually push release tags; releases are created by GitHub Actions from `main` after successful CI.
 

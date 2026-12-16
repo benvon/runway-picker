@@ -68,6 +68,12 @@ describe('release-version script', () => {
     });
   });
 
+  it('uses a patch for production dependency changes and preserves higher conventional bumps', () => {
+    expect(computeReleasePlan('v1.2.3', ['chore(deps): bump build tool'], true).nextTag).toBe('v1.2.4');
+    expect(computeReleasePlan('v1.2.3', ['feat: add feature'], true).nextTag).toBe('v1.3.0');
+    expect(computeReleasePlan('v1.2.3', ['feat!: change contract'], true).nextTag).toBe('v2.0.0');
+  });
+
   it('returns release plan for releasable commits', () => {
     expect(computeReleasePlan('v1.2.3', ['fix(ui): align footer text'])).toEqual({
       shouldRelease: true,
