@@ -122,7 +122,7 @@ Security controls are documented in [docs/security-hardening.md](./docs/security
 - Dependabot:
   - weekly grouped npm updates (minor/patch consolidated; majors consolidated)
   - weekly grouped GitHub Actions updates
-- `Conventional PR Title`: enforces Conventional Commit PR titles for squash-merge release signals
+- `Conventional PR Title`: validates the title from the PR event using the base branch workflow. The repository Actions event policy must allow `pull_request_target` for `.github/workflows/pr-title-conventional.yml` only. Keep this workflow metadata-only, with no checkout, repository token permissions, or secrets.
 - `Release Create`: after successful `CI` push checks on `main`, computes the next semver from Conventional Commits and production dependency changes:
   - `BREAKING CHANGE` or `!` => major
   - `feat` => minor

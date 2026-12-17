@@ -1,11 +1,11 @@
 name: Conventional PR Title
 
 on:
+  # Validate the title using the base branch workflow definition.
   pull_request_target:
     types: [opened, edited, synchronize, reopened]
 
-permissions:
-  pull-requests: read
+permissions: {}
 
 jobs:
   conventional-pr-title:
